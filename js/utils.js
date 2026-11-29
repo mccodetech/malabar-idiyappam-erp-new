@@ -55,9 +55,10 @@ export function parseQuantityBreakdown(input) {
 }
 
 export function generateIdempotencyKey(prefix = "txn") {
-  const uid = typeof crypto !== "undefined" && crypto.randomUUID
-    ? crypto.randomUUID().slice(0, 8)
-    : Math.random().toString(36).slice(2, 10);
+  const uid =
+    typeof crypto !== "undefined" && crypto.randomUUID
+      ? crypto.randomUUID().slice(0, 8)
+      : Math.random().toString(36).slice(2, 10);
   return `${prefix}_${Date.now()}_${uid}`;
 }
 
