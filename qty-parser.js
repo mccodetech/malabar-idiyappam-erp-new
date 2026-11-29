@@ -1,0 +1,20 @@
+window.parseBulkQtyExpression = function(rawVal) {
+  const str = String(rawVal ?? "").trim();
+  if (!str) return 0;
+
+  // '+' ?? '/' ?? ??????? separator ??? ????? ??? ???????? ?????? ??????????
+  // ???????: "50+50+30+20" -> 150, "50/50/30/20" -> 150, "30/30+50" -> 110
+  const parts = str.split(/[+/]+/);
+  let total = 0;
+
+  for (const part of parts) {
+    const p = part.trim();
+    if (!p) continue;
+    const num = parseFloat(p);
+    if (Number.isFinite(num)) {
+      total += num;
+    }
+  }
+
+  return Number.isFinite(total) ? total : 0;
+};
