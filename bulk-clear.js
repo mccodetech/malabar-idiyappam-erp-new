@@ -1,13 +1,26 @@
-function clearFormInputsOnly(bulkSec) {
-  const inputs = [...bulkSec.querySelectorAll("input[type='number'], input[type='text']")].filter(
+function wipeBulkStateAndDom(bulkSec) {
+  try {
+    Object.keys(localStorage).forEach(k => {
+      if (/bulk|draft|order/i.test(k) && !/auth|supabase|token|session/i.test(k)) {
+        localStorage.removeItem(k);
+      }
+    });
+  } catch (_) {}
+
+  const inputs = [...bulkSec.querySelectorAll("input")].filter(
     el => el.id !== "bulk-store-search" && el.id !== "bulk-order-date"
   );
 
   inputs.forEach(inp => {
-    inp.value = inp.type === "number" ? "0" : "";
-    inp.setAttribute("value", inp.value);
-    inp.dispatchEvent(new Event("input", { bubbles: true }));
-    inp.dispatchEvent(new Event("change", { bubbles: true }));
+    if (inp.type === "checkbox" || inp.type === "radio") {
+      inp.checked = false;
+    } else if (inp.type === "number") {
+      inp.value = "0";
+      inp.setAttribute("value", "0");
+    } else {
+      inp.value = "";
+      inp.setAttribute("value", "");
+    }
   });
 }
 
@@ -37,11 +50,12 @@ function attachBulkClearButton() {
     }
   }
 
-  if (!clearBtn.dataset.bound) {
+  if (clearBtn && !clearBtn.dataset.bound) {
     clearBtn.dataset.bound = "true";
     clearBtn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
+      e.stopImmediatePropagation();
 
       const inputs = [...bulkSec.querySelectorAll("input[type='number'], input[type='text']")].filter(
         el => el.id !== "bulk-store-search" && el.id !== "bulk-order-date"
@@ -59,8 +73,9 @@ function attachBulkClearButton() {
         if (!ok) return;
       }
 
-      clearFormInputsOnly(bulkSec);
-      setTimeout(() => clearFormInputsOnly(bulkSec), 50);
+      wipeBulkStateAndDom(bulkSec);
+      setTimeout(() => wipeBulkStateAndDom(bulkSec), 120);
+      setTimeout(() => wipeBulkStateAndDom(bulkSec), 400);
     }, true);
   }
 }
