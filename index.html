@@ -1,0 +1,827 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>മലബാർ ഇടിയപ്പം കമ്പനി | Malabar Idiyappam Company</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="network-banner" class="network-banner no-print" style="display:none;">
+    <i class="fa-solid fa-wifi"></i> Offline Mode — Changes cannot be saved to server until internet reconnects.
+  </div>
+  <div id="toast-container" class="toast-container no-print"></div>
+
+  <div id="auth-screen" class="auth-screen no-print">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <i class="fa-solid fa-wheat-awn"></i>
+      </div>
+      <h2>മലബാർ ഇടിയപ്പം കമ്പനി</h2>
+      <p class="auth-subtitle">Malabar Idiyappam Company – ERP & Accounting</p>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" class="form-control" placeholder="admin@malabaridiyappam.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button type="submit" id="login-submit-btn" class="btn btn-primary btn-pill btn-block">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In
+        </button>
+      </form>
+
+      <div style="margin-top: 14px; text-align: center;">
+        <button type="button" id="forgot-password-btn" class="btn-link">Forgot Password?</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-screen" class="app-screen" style="display:none;">
+    <aside class="sidebar no-print" id="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <i class="fa-solid fa-wheat-awn"></i>
+          <span>മലബാർ ഇടിയപ്പം</span>
+        </div>
+        <ul class="nav-list" id="main-nav-list">
+          <li class="nav-item"><a href="#dashboard" class="nav-link active" data-tab="tab-dashboard"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+          <li class="nav-item"><a href="#bulk-orders" class="nav-link" data-tab="tab-bulk-orders"><i class="fa-solid fa-table-list"></i> Bulk Orders</a></li>
+          <li class="nav-item"><a href="#single-order" class="nav-link" data-tab="tab-single-order"><i class="fa-solid fa-cart-plus"></i> Single Order</a></li>
+          <li class="nav-item"><a href="#orders-list" class="nav-link" data-tab="tab-orders-list"><i class="fa-solid fa-clipboard-list"></i> Order History</a></li>
+          <li class="nav-item"><a href="#production" class="nav-link" data-tab="tab-production"><i class="fa-solid fa-industry"></i> Production</a></li>
+          <li class="nav-item"><a href="#delivery" class="nav-link" data-tab="tab-delivery"><i class="fa-solid fa-truck"></i> Delivery Sheet</a></li>
+          <li class="nav-item"><a href="#payments" class="nav-link" data-tab="tab-payments"><i class="fa-solid fa-hand-holding-dollar"></i> Payments</a></li>
+          <li class="nav-item"><a href="#ledger" class="nav-link" data-tab="tab-ledger"><i class="fa-solid fa-book"></i> Shop Ledger</a></li>
+          <li class="nav-item"><a href="#calendar" class="nav-link" data-tab="tab-calendar"><i class="fa-solid fa-calendar-days"></i> Calendar</a></li>
+          <li class="nav-item"><a href="#reports" class="nav-link" data-tab="tab-reports"><i class="fa-solid fa-file-invoice"></i> Reports</a></li>
+          <li class="nav-item"><a href="#stores" class="nav-link" data-tab="tab-stores"><i class="fa-solid fa-store"></i> Stores Directory</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-role-badge" id="sidebar-user-info">Loading...</div>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="navbar no-print">
+        <div class="navbar-left">
+          <h3 id="page-title">Dashboard</h3>
+          <span id="realtime-status" class="badge badge-success" title="Live Database Sync">
+            <i class="fa-solid fa-circle" style="font-size: 0.55rem;"></i> Live
+          </span>
+        </div>
+        <div class="navbar-right">
+          <button type="button" id="global-refresh-btn" class="btn btn-secondary btn-pill btn-sm" title="Sync Data">
+            <i class="fa-solid fa-arrows-rotate" id="refresh-icon"></i> Sync
+          </button>
+          <button type="button" id="logout-btn" class="btn btn-danger-soft btn-pill btn-sm" title="Sign Out">
+            <i class="fa-solid fa-power-off"></i> Logout
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+
+        <section id="tab-dashboard" class="section-view active">
+          <div class="panel-card">
+            <div class="section-header-flex">
+              <div>
+                <h2>Business Overview (ഡാഷ്‌ബോർഡ്)</h2>
+                <small class="text-muted">Live metrics calculated from verified database transactions</small>
+              </div>
+              <div class="filter-bar">
+                <select id="dash-period-filter" class="form-control compact-input">
+                  <option value="today">Today (ഇന്ന്)</option>
+                  <option value="yesterday">Yesterday (ഇന്നലെ)</option>
+                  <option value="week">This Week (ഈ ആഴ്ച)</option>
+                  <option value="month">This Month (ഈ മാസം)</option>
+                  <option value="custom">Custom Range</option>
+                </select>
+                <div id="dash-custom-dates" style="display:none; gap:6px; align-items:center;">
+                  <input type="date" id="dash-date-from" class="form-control compact-input">
+                  <span>to</span>
+                  <input type="date" id="dash-date-to" class="form-control compact-input">
+                  <button type="button" id="dash-apply-custom" class="btn btn-primary btn-sm btn-pill">Apply</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-cards">
+              <div class="stat-card border-primary">
+                <h4>Period Sales (വില്പന)</h4>
+                <div class="val" id="kpi-period-sales">₹0.00</div>
+              </div>
+              <div class="stat-card border-info">
+                <h4>Period Orders (ഓർഡറുകൾ)</h4>
+                <div class="val" id="kpi-period-orders">0</div>
+              </div>
+              <div class="stat-card border-success">
+                <h4>Period Collected (ലഭിച്ച തുക)</h4>
+                <div class="val text-success" id="kpi-period-collected">₹0.00</div>
+              </div>
+              <div class="stat-card border-warning">
+                <h4>Period Net Due (ഈ കാലയളവിലെ ബാക്കി)</h4>
+                <div class="val text-warning" id="kpi-period-due">₹0.00</div>
+              </div>
+              <div class="stat-card border-danger">
+                <h4>Total Outstanding (ആകെ കിട്ടാനുള്ളത്)</h4>
+                <div class="val text-danger" id="kpi-total-outstanding">₹0.00</div>
+              </div>
+              <div class="stat-card border-dark">
+                <h4>Active Shops (കടകൾ)</h4>
+                <div class="val" id="kpi-active-shops">0</div>
+              </div>
+              <div class="stat-card border-success">
+                <h4>Delivered Orders (ഡെലിവറി)</h4>
+                <div class="val" id="kpi-delivered-count">0</div>
+              </div>
+              <div class="stat-card border-warning">
+                <h4>Shops With Due (ബാക്കിയുള്ള കടകൾ)</h4>
+                <div class="val" id="kpi-pending-shops">0</div>
+              </div>
+            </div>
+
+            <h4 style="margin: 18px 0 10px; color: #475569;">Quick Actions</h4>
+            <div class="home-menu-grid">
+              <button type="button" class="home-menu-btn" data-jump="tab-bulk-orders">
+                <i class="fa-solid fa-table-list"></i><span>Bulk Orders</span>
+              </button>
+              <button type="button" class="home-menu-btn" data-jump="tab-single-order">
+                <i class="fa-solid fa-cart-plus"></i><span>Single Order</span>
+              </button>
+              <button type="button" class="home-menu-btn" data-jump="tab-production">
+                <i class="fa-solid fa-industry"></i><span>Production</span>
+              </button>
+              <button type="button" class="home-menu-btn" data-jump="tab-delivery">
+                <i class="fa-solid fa-truck"></i><span>Delivery Sheet</span>
+              </button>
+              <button type="button" class="home-menu-btn" data-jump="tab-payments">
+                <i class="fa-solid fa-hand-holding-dollar"></i><span>Record Payment</span>
+              </button>
+              <button type="button" class="home-menu-btn" data-jump="tab-ledger">
+                <i class="fa-solid fa-book"></i><span>Shop Ledger</span>
+              </button>
+              <button type="button" class="home-menu-btn" data-jump="tab-reports">
+                <i class="fa-solid fa-file-invoice"></i><span>Reports & Export</span>
+              </button>
+              <button type="button" class="home-menu-btn" data-jump="tab-stores">
+                <i class="fa-solid fa-store"></i><span>Stores Directory</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-bulk-orders" class="section-view">
+          <div class="panel-card">
+            <div class="section-header-flex">
+              <div>
+                <h2><i class="fa-solid fa-table-list"></i> Bulk Order Entry</h2>
+                <small class="text-muted">Enter single number (e.g. 150) or packet breakdown (e.g. 50+50+30+20). Press Enter to jump next.</small>
+              </div>
+              <div class="action-group">
+                <button type="button" id="bulk-reload-btn" class="btn btn-secondary btn-pill btn-sm">
+                  <i class="fa-solid fa-rotate-right"></i> Reload
+                </button>
+                <button type="button" id="bulk-save-top-btn" class="btn btn-primary btn-pill btn-sm staff-write-only">
+                  <i class="fa-solid fa-floppy-disk"></i> Save All Orders
+                </button>
+              </div>
+            </div>
+
+            <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 14px;">
+              <div class="form-group mb-0">
+                <label>Delivery Date</label>
+                <input type="date" id="bulk-order-date" class="form-control compact-input">
+              </div>
+              <div class="form-group mb-0">
+                <label>Filter Route</label>
+                <select id="bulk-route-filter" class="form-control compact-input">
+                  <option value="ALL">All Routes</option>
+                </select>
+              </div>
+              <div class="form-group mb-0">
+                <label>Search Store</label>
+                <input type="text" id="bulk-store-search" class="form-control compact-input" placeholder="കടയുടെ പേര് / ID...">
+              </div>
+            </div>
+
+            <div id="bulk-cards-container" class="bulk-card-list"></div>
+
+            <div class="sticky-bottom-bar staff-write-only">
+              <button type="button" id="bulk-save-bottom-btn" class="btn btn-primary btn-pill" style="flex: 2;">
+                <i class="fa-solid fa-floppy-disk"></i> Save All Orders
+              </button>
+              <button type="button" id="bulk-clear-inputs-btn" class="btn btn-danger-soft btn-pill" style="flex: 1;">
+                <i class="fa-solid fa-eraser"></i> Clear Unsaved Inputs
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-single-order" class="section-view">
+          <div class="panel-card" style="max-width: 720px; margin: 0 auto;">
+            <h2><i class="fa-solid fa-cart-plus"></i> Single Order Entry</h2>
+            <p class="text-muted" style="margin-bottom: 16px;">Create or update an order for an individual shop.</p>
+
+            <form id="single-order-form" autocomplete="off">
+              <div class="grid-cards" style="grid-template-columns: 1fr 1fr; margin-bottom: 0;">
+                <div class="form-group">
+                  <label>Order Date</label>
+                  <input type="date" id="single-order-date" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label>Delivery Date</label>
+                  <input type="date" id="single-delivery-date" class="form-control" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Search & Select Store *</label>
+                <input type="text" id="single-store-search" class="form-control" placeholder="Type shop name, code, or phone...">
+                <input type="hidden" id="single-selected-store-id" required>
+                <div id="single-suggest-box" class="suggest-results-box"></div>
+              </div>
+
+              <div class="form-group">
+                <label>Delivery Route *</label>
+                <select id="single-order-route" class="form-control" required></select>
+              </div>
+
+              <div id="single-products-container" class="grid-cards" style="margin-top: 12px;"></div>
+
+              <div class="grid-cards" style="grid-template-columns: 1fr 2fr; margin-top: 10px;">
+                <div class="form-group">
+                  <label>Discount (₹)</label>
+                  <input type="number" id="single-order-discount" class="form-control" value="0" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                  <label>Notes</label>
+                  <input type="text" id="single-order-notes" class="form-control" placeholder="Optional delivery notes">
+                </div>
+              </div>
+
+              <div class="order-live-summary">
+                <span>Calculated Total:</span>
+                <strong id="single-order-live-total">₹0.00</strong>
+              </div>
+
+              <button type="submit" id="single-order-submit-btn" class="btn btn-primary btn-pill btn-block staff-write-only">
+                <i class="fa-solid fa-paper-plane"></i> Save & Post to Ledger
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <section id="tab-orders-list" class="section-view">
+          <div class="panel-card">
+            <div class="section-header-flex">
+              <h2><i class="fa-solid fa-clipboard-list"></i> Order History & Bills</h2>
+              <button type="button" id="export-orders-csv-btn" class="btn btn-secondary btn-pill btn-sm">
+                <i class="fa-solid fa-file-csv"></i> Export CSV
+              </button>
+            </div>
+
+            <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 14px;">
+              <div class="form-group mb-0">
+                <label>Delivery Date</label>
+                <input type="date" id="history-date-filter" class="form-control compact-input">
+              </div>
+              <div class="form-group mb-0">
+                <label>Status</label>
+                <select id="history-status-filter" class="form-control compact-input">
+                  <option value="ALL">All Statuses</option>
+                  <option value="confirmed">Confirmed</option>
+                  <option value="delivered">Delivered</option>
+                  <option value="pending">Pending</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </div>
+              <div class="form-group mb-0">
+                <label>Search Order / Shop</label>
+                <input type="text" id="history-search-input" class="form-control compact-input" placeholder="ORD-... or Shop name">
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Order #</th>
+                    <th>Delivery Date</th>
+                    <th>Shop</th>
+                    <th>Route</th>
+                    <th>Items Summary</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-history-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-production" class="section-view">
+          <div class="panel-card">
+            <div class="section-header-flex">
+              <div>
+                <h2><i class="fa-solid fa-industry"></i> Production & Packaging</h2>
+                <small class="text-muted">Kitchen requirements and packet size breakdown (cancelled orders excluded)</small>
+              </div>
+              <div class="action-group">
+                <input type="date" id="production-date-filter" class="form-control compact-input" style="max-width: 150px;">
+                <select id="production-route-filter" class="form-control compact-input" style="max-width: 170px;">
+                  <option value="ALL">All Routes</option>
+                </select>
+                <button type="button" id="share-prod-wa-btn" class="btn btn-whatsapp btn-pill btn-sm">
+                  <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </button>
+                <button type="button" id="print-prod-btn" class="btn btn-secondary btn-pill btn-sm">
+                  <i class="fa-solid fa-print"></i> Print
+                </button>
+              </div>
+            </div>
+
+            <div class="grid-cards" id="production-totals-cards"></div>
+
+            <div class="panel-card inner-card">
+              <h3><i class="fa-solid fa-boxes-packing"></i> Packaging Breakdown (പാക്കിംഗ് കണക്കുകൾ)</h3>
+              <div id="packaging-breakdown-container"></div>
+            </div>
+
+            <div class="panel-card inner-card">
+              <h3><i class="fa-solid fa-route"></i> Route-wise Production Summary</h3>
+              <div class="table-container">
+                <table id="production-route-table">
+                  <thead>
+                    <tr>
+                      <th>Route</th>
+                      <th>ഇടിയപ്പം</th>
+                      <th>വെള്ളയപ്പം</th>
+                      <th>ഇഡ്ഡലി</th>
+                      <th>Total Pcs</th>
+                    </tr>
+                  </thead>
+                  <tbody id="production-route-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-delivery" class="section-view">
+          <div class="panel-card">
+            <div class="section-header-flex">
+              <div>
+                <h2><i class="fa-solid fa-truck"></i> Daily Delivery Sheet</h2>
+                <small class="text-muted">Check off shops as delivered or print physical route manifest</small>
+              </div>
+              <div class="action-group">
+                <input type="date" id="delivery-date-filter" class="form-control compact-input" style="max-width: 150px;">
+                <select id="delivery-route-filter" class="form-control compact-input" style="max-width: 180px;">
+                  <option value="ALL">All Routes</option>
+                </select>
+                <button type="button" id="share-delivery-wa-btn" class="btn btn-whatsapp btn-pill btn-sm">
+                  <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </button>
+                <button type="button" id="print-delivery-btn" class="btn btn-primary btn-pill btn-sm">
+                  <i class="fa-solid fa-print"></i> Print Sheet
+                </button>
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 60px;">Done</th>
+                    <th style="width: 50px;">Sl</th>
+                    <th>Shop Name</th>
+                    <th>Route</th>
+                    <th>ഇടിയപ്പം</th>
+                    <th>വെള്ളയപ്പം</th>
+                    <th>ഇഡ്ഡലി</th>
+                    <th>Bill (₹)</th>
+                    <th>Shop Bal (₹)</th>
+                  </tr>
+                </thead>
+                <tbody id="delivery-manifest-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-payments" class="section-view">
+          <div class="grid-cards" style="grid-template-columns: 1fr 1.6fr; align-items: start;">
+            <div class="panel-card">
+              <h2><i class="fa-solid fa-hand-holding-dollar"></i> Record Payment</h2>
+              <form id="payment-form" autocomplete="off">
+                <div class="form-group">
+                  <label>Select Shop *</label>
+                  <select id="payment-store-select" class="form-control" required>
+                    <option value="">-- Choose Shop --</option>
+                  </select>
+                </div>
+
+                <div id="payment-shop-balance-box" class="info-banner" style="display:none;">
+                  Current Outstanding: <strong id="payment-shop-current-due">₹0.00</strong>
+                </div>
+
+                <div class="form-group">
+                  <label>Payment Date *</label>
+                  <input type="date" id="payment-date" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                  <label>Amount Received (₹) *</label>
+                  <input type="number" id="payment-amount" class="form-control" step="0.01" min="0.01" placeholder="0.00" required>
+                </div>
+
+                <div class="form-group">
+                  <label>Payment Method *</label>
+                  <select id="payment-method" class="form-control" required>
+                    <option value="Cash">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label>Reference / UPI Transaction ID</label>
+                  <input type="text" id="payment-reference" class="form-control" placeholder="Optional reference number">
+                </div>
+
+                <div class="form-group">
+                  <label>Notes</label>
+                  <input type="text" id="payment-notes" class="form-control" placeholder="Optional remarks">
+                </div>
+
+                <button type="submit" id="payment-submit-btn" class="btn btn-primary btn-pill btn-block staff-write-only">
+                  <i class="fa-solid fa-check-circle"></i> Save & Generate Receipt
+                </button>
+              </form>
+            </div>
+
+            <div class="panel-card">
+              <div class="section-header-flex">
+                <h2><i class="fa-solid fa-clock-rotate-left"></i> Payment History</h2>
+                <div class="action-group">
+                  <select id="payment-method-filter" class="form-control compact-input">
+                    <option value="ALL">All Methods</option>
+                    <option value="Cash">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <input type="text" id="payment-search-input" class="form-control compact-input" placeholder="Search receipt/shop...">
+                </div>
+              </div>
+
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Receipt #</th>
+                      <th>Date</th>
+                      <th>Shop</th>
+                      <th>Method</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="payments-history-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-ledger" class="section-view">
+          <div class="panel-card">
+            <div class="section-header-flex">
+              <div>
+                <h2><i class="fa-solid fa-book"></i> Shop Account Ledger & Statement</h2>
+                <small class="text-muted">Auditable double-entry running balance derived strictly from database entries</small>
+              </div>
+              <div class="action-group">
+                <button type="button" id="print-statement-btn" class="btn btn-primary btn-pill btn-sm" disabled>
+                  <i class="fa-solid fa-print"></i> Print Statement
+                </button>
+                <button type="button" id="export-ledger-csv-btn" class="btn btn-secondary btn-pill btn-sm" disabled>
+                  <i class="fa-solid fa-file-csv"></i> Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 14px;">
+              <div class="form-group mb-0">
+                <label>Select Shop *</label>
+                <select id="ledger-store-select" class="form-control compact-input">
+                  <option value="">-- Select Shop --</option>
+                </select>
+              </div>
+              <div class="form-group mb-0">
+                <label>Period</label>
+                <select id="ledger-period-filter" class="form-control compact-input">
+                  <option value="all">All Time</option>
+                  <option value="today">Today</option>
+                  <option value="week">This Week</option>
+                  <option value="month" selected>This Month</option>
+                  <option value="prev_month">Previous Month</option>
+                  <option value="custom">Custom Range</option>
+                </select>
+              </div>
+              <div class="form-group mb-0" id="ledger-from-group" style="display:none;">
+                <label>From</label>
+                <input type="date" id="ledger-date-from" class="form-control compact-input">
+              </div>
+              <div class="form-group mb-0" id="ledger-to-group" style="display:none;">
+                <label>To</label>
+                <input type="date" id="ledger-date-to" class="form-control compact-input">
+              </div>
+            </div>
+
+            <div class="grid-cards" id="ledger-summary-cards" style="display:none;">
+              <div class="stat-card border-dark">
+                <h4>Period Opening Bal</h4>
+                <div class="val" id="stmt-opening-bal">₹0.00</div>
+              </div>
+              <div class="stat-card border-primary">
+                <h4>Total Sales / Debits</h4>
+                <div class="val" id="stmt-total-debits">₹0.00</div>
+              </div>
+              <div class="stat-card border-success">
+                <h4>Total Payments / Credits</h4>
+                <div class="val text-success" id="stmt-total-credits">₹0.00</div>
+              </div>
+              <div class="stat-card border-danger">
+                <h4>Closing Balance</h4>
+                <div class="val text-danger" id="stmt-closing-bal">₹0.00</div>
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Ref #</th>
+                    <th>Description</th>
+                    <th>Debit (+)</th>
+                    <th>Credit (-)</th>
+                    <th>Running Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="ledger-entries-tbody">
+                  <tr><td colspan="6" class="text-center text-muted">Select a shop above to view its account statement.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-calendar" class="section-view">
+          <div class="panel-card">
+            <div class="section-header-flex">
+              <h2><i class="fa-solid fa-calendar-days"></i> Monthly Order Calendar</h2>
+              <input type="month" id="calendar-month-picker" class="form-control compact-input" style="max-width: 170px;">
+            </div>
+            <div class="calendar-grid-wrapper">
+              <div class="calendar-grid" id="calendar-days-container"></div>
+            </div>
+          </div>
+
+          <div class="panel-card" id="cal-day-detail-box" style="display:none;">
+            <h3 id="cal-selected-date-text" style="color: #1e3c72; margin-bottom: 12px;"></h3>
+            <div id="cal-day-orders-list" class="bulk-card-list"></div>
+          </div>
+        </section>
+
+        <section id="tab-reports" class="section-view">
+          <div class="panel-card">
+            <div class="section-header-flex">
+              <h2><i class="fa-solid fa-file-invoice"></i> Financial & Operational Reports</h2>
+              <div class="action-group">
+                <button type="button" id="print-report-btn" class="btn btn-secondary btn-pill btn-sm">
+                  <i class="fa-solid fa-print"></i> Print Report
+                </button>
+                <button type="button" id="export-report-csv-btn" class="btn btn-primary btn-pill btn-sm">
+                  <i class="fa-solid fa-file-csv"></i> Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 15px;">
+              <div class="form-group mb-0">
+                <label>Report Type</label>
+                <select id="report-type-select" class="form-control compact-input">
+                  <option value="outstanding">Outstanding Balances Report</option>
+                  <option value="shop_summary">Shop-wise Sales & Collection</option>
+                  <option value="daily_sales">Daily Sales Report</option>
+                  <option value="product_summary">Product-wise Sales Report</option>
+                  <option value="payment_collection">Payment Collection Report</option>
+                </select>
+              </div>
+              <div class="form-group mb-0">
+                <label>From Date</label>
+                <input type="date" id="report-date-from" class="form-control compact-input">
+              </div>
+              <div class="form-group mb-0">
+                <label>To Date</label>
+                <input type="date" id="report-date-to" class="form-control compact-input">
+              </div>
+              <div class="form-group mb-0" style="display:flex; align-items:flex-end;">
+                <button type="button" id="generate-report-btn" class="btn btn-primary btn-pill btn-block">Generate</button>
+              </div>
+            </div>
+
+            <div class="table-container" id="report-output-container"></div>
+          </div>
+        </section>
+
+        <section id="tab-stores" class="section-view">
+          <div class="panel-card staff-write-only">
+            <div class="section-header-flex">
+              <h2><i class="fa-solid fa-store"></i> Register New Shop</h2>
+              <button type="button" id="open-import-modal-btn" class="btn btn-secondary btn-pill btn-sm">
+                <i class="fa-solid fa-file-import"></i> Import from Google Sheet
+              </button>
+            </div>
+
+            <form id="register-store-form">
+              <div class="grid-cards" style="margin-bottom: 0;">
+                <div class="form-group">
+                  <label>Shop Code / ID *</label>
+                  <input type="text" id="reg-store-code" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label>Shop Name (കടയുടെ പേര്) *</label>
+                  <input type="text" id="reg-store-name" class="form-control" placeholder="കടയുടെ പേര്" required>
+                </div>
+                <div class="form-group">
+                  <label>Owner Name</label>
+                  <input type="text" id="reg-owner-name" class="form-control" placeholder="Owner Name">
+                </div>
+              </div>
+
+              <div class="grid-cards" style="margin-bottom: 0;">
+                <div class="form-group">
+                  <label>Mobile Number</label>
+                  <input type="tel" id="reg-mobile" class="form-control" placeholder="9876543210">
+                </div>
+                <div class="form-group">
+                  <label>WhatsApp Number</label>
+                  <input type="tel" id="reg-whatsapp" class="form-control" placeholder="9876543210">
+                </div>
+                <div class="form-group">
+                  <label>Default Route *</label>
+                  <select id="reg-route" class="form-control" required></select>
+                </div>
+              </div>
+
+              <div class="grid-cards" style="margin-bottom: 0;">
+                <div class="form-group">
+                  <label>Address</label>
+                  <input type="text" id="reg-address" class="form-control" placeholder="Place / Landmark">
+                </div>
+                <div class="form-group">
+                  <label>Opening Balance (₹)</label>
+                  <input type="number" step="0.01" id="reg-opening-balance" class="form-control" value="0.00">
+                </div>
+                <div class="form-group">
+                  <label>Notes</label>
+                  <input type="text" id="reg-notes" class="form-control" placeholder="Optional notes">
+                </div>
+              </div>
+
+              <div id="reg-product-rates-container" class="grid-cards" style="margin-top: 10px;"></div>
+
+              <button type="submit" id="reg-store-submit-btn" class="btn btn-primary btn-pill btn-block">
+                <i class="fa-solid fa-user-plus"></i> Save Shop
+              </button>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <div class="section-header-flex">
+              <div>
+                <h2><i class="fa-solid fa-address-book"></i> Registered Shops</h2>
+                <small class="text-muted">Drag rows to reorder delivery sequence. Shops with transactions are deactivated instead of deleted.</small>
+              </div>
+              <div class="action-group">
+                <input type="text" id="stores-search-input" class="form-control compact-input" placeholder="Search shops...">
+                <span id="store-count-badge" class="badge badge-primary">0 Shops</span>
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 50px;">Seq</th>
+                    <th>Code</th>
+                    <th>Shop Name</th>
+                    <th>Route</th>
+                    <th>Phone</th>
+                    <th>Balance</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="sortable-store-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <div id="edit-store-modal" class="modal-overlay no-print">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-pen-to-square"></i> Edit Shop Details</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="edit-store-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="edit-store-form">
+          <input type="hidden" id="edit-store-uuid">
+          <input type="hidden" id="edit-store-code">
+          <div class="form-group">
+            <label>Shop Name *</label>
+            <input type="text" id="edit-store-name" class="form-control" required>
+          </div>
+          <div class="grid-cards" style="grid-template-columns: 1fr 1fr; margin-bottom:0;">
+            <div class="form-group">
+              <label>Owner Name</label>
+              <input type="text" id="edit-owner-name" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>Route</label>
+              <select id="edit-route" class="form-control" required></select>
+            </div>
+          </div>
+          <div class="grid-cards" style="grid-template-columns: 1fr 1fr; margin-bottom:0;">
+            <div class="form-group">
+              <label>Mobile</label>
+              <input type="tel" id="edit-mobile" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>WhatsApp</label>
+              <input type="tel" id="edit-whatsapp" class="form-control">
+            </div>
+          </div>
+          <div class="grid-cards" style="grid-template-columns: 2fr 1fr; margin-bottom:0;">
+            <div class="form-group">
+              <label>Address</label>
+              <input type="text" id="edit-address" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>Opening Bal (₹)</label>
+              <input type="number" step="0.01" id="edit-opening-balance" class="form-control">
+            </div>
+          </div>
+          <div id="edit-product-rates-container" class="grid-cards" style="margin-top: 10px;"></div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-pill" data-close-modal="edit-store-modal">Cancel</button>
+        <button type="button" id="submit-edit-store-btn" class="btn btn-primary btn-pill">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="import-modal" class="modal-overlay no-print">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-file-import"></i> Import Shops from Google Sheet</h3>
+        <button type="button" class="modal-close-btn" data-close-modal="import-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted" style="font-size:0.85rem; margin-bottom:10px;">
+          Paste tab-separated rows: <code>StoreCode | StoreName | Area | Owner | Mobile | WhatsApp | Route | IdiyappamRate | VellayappamRate | IdliRate</code>
+        </p>
+        <textarea id="import-sheet-data" class="form-control" style="height: 180px;" placeholder="Paste copied rows here..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-pill" data-close-modal="import-modal">Cancel</button>
+        <button type="button" id="process-import-btn" class="btn btn-primary btn-pill">Import Shops</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="print-area" class="print-container"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
