@@ -12,3 +12,7 @@ export const supabase = createClient(
     }
   }
 );
+
+export function isOnline() {
+  return typeof navigator !== "undefined" ? navigator.onLine : true;
+}
